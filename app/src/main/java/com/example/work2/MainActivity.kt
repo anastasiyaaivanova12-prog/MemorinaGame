@@ -109,57 +109,70 @@ class MainActivity : AppCompatActivity() {
 
     val listOpenCard = mutableListOf<ImageView>()
     var winCount = 0
+    var isLocked = false
     suspend fun setBackgroundWithDelay(v: View) {
-        val tag = v.tag
-        when{
-            tag == "r_valet" -> {
-                (v as ImageView).setImageResource(R.drawable.valet_card)
-            }
-            tag == "r_king" -> {
-                (v as ImageView).setImageResource(R.drawable.king_card)
-            }
-            tag == "r_queen" -> {
-                (v as ImageView).setImageResource(R.drawable.queen_card)
-            }
-            tag == "r_tus" -> {
-                (v as ImageView).setImageResource(R.drawable.t_card)
-            }
-            tag == "b_valet" -> {
-                (v as ImageView).setImageResource(R.drawable.valetb_card)
-            }
-            tag == "b_king" -> {
-                (v as ImageView).setImageResource(R.drawable.kingb_card)
-            }
-            tag == "b_queen" -> {
-                (v as ImageView).setImageResource(R.drawable.queenb_card)
-            }
-            tag == "b_tus" -> {
-                (v as ImageView).setImageResource(R.drawable.tb_card)
-            }
+        if(isLocked) {
+            return
         }
-        delay(1000)
+        val tag = v.tag
+        when {
+                tag == "r_valet" -> {
+                    (v as ImageView).setImageResource(R.drawable.valet_card)
+                }
+
+                tag == "r_king" -> {
+                    (v as ImageView).setImageResource(R.drawable.king_card)
+                }
+
+                tag == "r_queen" -> {
+                    (v as ImageView).setImageResource(R.drawable.queen_card)
+                }
+
+                tag == "r_tus" -> {
+                    (v as ImageView).setImageResource(R.drawable.t_card)
+                }
+
+                tag == "b_valet" -> {
+                    (v as ImageView).setImageResource(R.drawable.valetb_card)
+                }
+
+                tag == "b_king" -> {
+                    (v as ImageView).setImageResource(R.drawable.kingb_card)
+                }
+
+                tag == "b_queen" -> {
+                    (v as ImageView).setImageResource(R.drawable.queenb_card)
+                }
+
+                tag == "b_tus" -> {
+                    (v as ImageView).setImageResource(R.drawable.tb_card)
+                }
+            }
         listOpenCard.add(v as ImageView)
-        checkOpenCard()
+        if(listOpenCard.size == 2){
+            isLocked = true
+            delay(1000)
+            checkOpenCard()
+            isLocked = false
+        }
     }
 
     suspend fun checkOpenCard() {
-        if(listOpenCard.size == 2){
-            val tag1 = listOpenCard[0].tag
-            val tag2 = listOpenCard[1].tag
-            if(tag1 == tag2){
-                for(view in listOpenCard){
-                    view.isClickable = false
-                    view.visibility = View.INVISIBLE
-                }
-            } else {
-                for(view in listOpenCard){
-                    view.setImageResource(R.drawable.card)
-                    winCount++
-                }
+        val tag1 = listOpenCard[0].tag
+        val tag2 = listOpenCard[1].tag
+        if(tag1 == tag2){
+            for(view in listOpenCard){
+                view.isClickable = false
+                view.visibility = View.INVISIBLE
             }
-            listOpenCard.clear()
+        } else {
+            for(view in listOpenCard){
+                view.setImageResource(R.drawable.card)
+                winCount++
+            }
         }
-        if(winCount == 8){
+        listOpenCard.clear()
+        if(winCount == 8) {
             winScreen()
         }
     }
