@@ -1,16 +1,21 @@
 package com.example.work2
 
 
+import android.annotation.SuppressLint
 import android.app.ActionBar
 import android.graphics.Color
+import android.graphics.Typeface
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.AttributeSet
 import android.util.Log
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.core.view.marginStart
 import kotlinx.coroutines.Dispatchers
@@ -20,11 +25,14 @@ import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 class MainActivity : AppCompatActivity() {
+    @SuppressLint("ResourceType")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //setContentView(R.layout.activity_main)
         val layout = LinearLayout(applicationContext)
         layout.orientation = LinearLayout.VERTICAL
+        layout.id = R.id.container
+        layout.setBackgroundResource(R.drawable.table)
 
         val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT)
         params.weight = 1.toFloat() // единичный вес
@@ -156,7 +164,6 @@ class MainActivity : AppCompatActivity() {
             isLocked = false
         }
     }
-
     suspend fun checkOpenCard() {
         val tag1 = listOpenCard[0].tag
         val tag2 = listOpenCard[1].tag
@@ -165,10 +172,10 @@ class MainActivity : AppCompatActivity() {
                 view.isClickable = false
                 view.visibility = View.INVISIBLE
             }
+            winCount++
         } else {
             for(view in listOpenCard){
                 view.setImageResource(R.drawable.card)
-                winCount++
             }
         }
         listOpenCard.clear()
@@ -178,7 +185,43 @@ class MainActivity : AppCompatActivity() {
     }
 
     suspend fun winScreen() {
+        val layout = findViewById<LinearLayout>(R.id.container)
+        layout.removeAllViews()
+        layout.setBackgroundColor(Color.parseColor("#1F6E37"))
+        val a = TextView(applicationContext).apply{
+            text = "Вы выиграли!"
+            textSize = 32f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(16, 8, 16, 8)
 
+        }
+        val paramsTextView = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            setMargins(16, 900, 16, 50)
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        a.layoutParams = paramsTextView
+        layout.addView(a)
+
+        val restartButton = Button(applicationContext).apply {
+            text = "Начать заново"
+            setOnClickListener {
+                recreate()
+            }
+        }
+        val paramsButton = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            setMargins(16, 8, 16, 8)
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        restartButton.layoutParams = paramsButton
+        layout.addView(restartButton)
     }
 
     // обработчик нажатия на кнопку
